@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جدول صلاة التراويح -جامع الربيع بن حبيب</title>
+  <style>
+    :root{ --bg:#f7f9fc; --card:#f7f4f4; --accent:#1b745c; --muted:#6b7280; --friday:#86b3a0; --header-col:#218a6e; --first-col:#218a6e}
+    html,body{height:100%;margin:0;font-family:Tahoma, Arial, sans-serif;background:var(--bg);color:#111}
+    .container{max-width:1000px;margin:36px auto;padding:20px}
+    .card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 6px 18px rgba(11,22,50,0.06)}
+    h1{font-size:24px;text-align:center;margin-bottom:16px}
+
+    table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+    thead th{background:var(--header-col);text-align:center;padding:14px;border-bottom:2px solid rgba(15,98,254,0.08);font-size:16px}
+    tbody td{padding:12px;text-align:center;border-bottom:1px solid #060707;word-wrap:break-word}
+    tbody tr:nth-child(odd){background:#fff}
+    tbody tr:nth-child(even){background:#fbfdff}
+    tbody tr:hover{background:rgba(15,98,254,0.08)}
+
+    thead th:first-child { background-color: var(--header-col); }
+    tbody td:first-child { background-color: var(--first-col); font-weight:bold; }
+    tbody tr.friday { background-color: var(--friday) !important; }
+
+    table th:first-child, table td:first-child{width:140px}
+
+    @media (max-width:640px){thead th, tbody td{font-size:13px;padding:8px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>جدول صلاة التراويح -جامع الربيع بن حبيب</h1>
+      <div style="overflow:auto">
+        <table id="mainTable" aria-label="جدول رمضان">
+          <thead>
+            <tr>
+              <th>اليوم / التاريخ / الموافق رمضان</th>
+              <th>الاسم</th>
+              <th>رقم التواصل</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tbody = document.querySelector('#mainTable tbody');
+
+    function createRow(index){
+      const tr = document.createElement('tr');
+
+      // العمود الأول: التاريخ واليوم رمضان
+      const startDate = new Date(2026,1,18); // 18 Feb 2026
+      const currentDate = new Date(startDate);
+      currentDate.setDate(startDate.getDate() + (index-1));
+      const day = currentDate.getDate();
+      const month = currentDate.getMonth()+1;
+      const year = currentDate.getFullYear();
+      const weekdays = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+      const weekdayName = weekdays[currentDate.getDay()];
+      if(weekdayName==='الجمعة') tr.classList.add('friday');
+
+      let td1 = document.createElement('td');
+      td1.contentEditable = 'false';
+      td1.innerHTML = `<strong>${weekdayName}</strong><br>التاريخ: ${day}/${month}/${year}<br>اليوم رمضان: ${index}`;
+      tr.appendChild(td1);
+
+      // العمود الثاني والثالث: editable + حفظ تلقائي
+      for(let c=2;c<=3;c++){
+        const td = document.createElement('td');
+        td.contentEditable = 'true';
+        td.dataset.col = c;
+        td.dataset.row = index;
+        td.textContent = loadCell(index,c) || '';
+        td.addEventListener('input',()=>saveCell(index,c,td.textContent));
+        tr.appendChild(td);
+      }
+
+      return tr;
+    }
+
+    function populateInitialRows(n=30){
+      tbody.innerHTML='';
+      for(let i=1;i<=n;i++) tbody.appendChild(createRow(i));
+    }
+    populateInitialRows(30);
+
+    function saveCell(row,col,value){localStorage.setItem(`cell_${row}_${col}`,value);}
+    function loadCell(row,col){return localStorage.getItem(`cell_${row}_${col}`);}
+  </script>
+</body>
+</html>
